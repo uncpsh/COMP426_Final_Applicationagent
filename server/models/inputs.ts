@@ -16,6 +16,7 @@ import {
   Kind,
   LetterStatus,
   Priority,
+  ResourceCategory,
   Status,
 } from "./enums";
 
@@ -60,21 +61,20 @@ const optionalEmail = z
   .optional();
 
 /**
- * An optional web link. Only http(s) is allowed because the UI renders it as
+ * A web link. Only http(s) is allowed because the UI renders it as
  * a clickable link, and a `javascript:` URL there would run code.
  */
+const webUrl = z
+  .string()
+  .trim()
+  .max(2000)
+  .url("Enter a full link, such as https://example.edu/apply.")
+  .refine((value) => /^https?:\/\//i.test(value), {
+    message: "The link must start with http:// or https://",
+  });
+
 const optionalUrl = z
-  .union([
-    z.literal(""),
-    z
-      .string()
-      .trim()
-      .max(2000)
-      .url("Enter a full link, such as https://example.edu/apply.")
-      .refine((value) => /^https?:\/\//i.test(value), {
-        message: "The link must start with http:// or https://",
-      }),
-  ])
+  .union([z.literal(""), webUrl])
   .transform((value) => (value === "" ? null : value))
   .nullable()
   .optional();
@@ -147,6 +147,30 @@ export const ApplicationUpdate = z.object({
 
 /** Defines the schema for changing only the status (the inline select). */
 export const ApplicationStatusUpdate = z.object({ id: Id, status: Status });
+
+/* ------------------------------------------------------------------ */
+/* resources                                                          */
+/* ------------------------------------------------------------------ */
+
+export const ResourceIdentity = z.object({ id: Id });
+
+export const ResourceListFilters = z
+  .object({
+    category: ResourceCategory.optional(),
+    // An omitted application includes all resources. Null means unlinked.
+    applicationId: Id.nullable().optional(),
+  })
+  .default({});
+
+export const DraftResource = z.object({
+  title: requiredText(200),
+  url: webUrl,
+  category: ResourceCategory,
+  applicationId: Id.nullable().optional(),
+  notes: optionalText(1000),
+});
+
+export const ResourceUpdate = DraftResource.extend({ id: Id });
 
 /* ------------------------------------------------------------------ */
 /* recommenders                                                        */

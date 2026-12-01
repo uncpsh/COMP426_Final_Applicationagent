@@ -40,6 +40,7 @@ export function DeleteApplicationDialog({
         apiUtils.recommenders.invalidate(),
         apiUtils.documents.invalidate(),
         apiUtils.dashboard.summary.invalidate(),
+        apiUtils.resources.list.invalidate(),
       ]);
       toast.success("Application deleted");
       onOpenChange(false);
@@ -58,7 +59,8 @@ export function DeleteApplicationDialog({
           <DialogDescription>
             {application.organization} · {application.position} will be deleted,
             together with its letter requests and document attachments. Your
-            recommenders and documents are kept. This cannot be undone.
+            recommenders, documents and saved resources are kept. This cannot
+            be undone.
           </DialogDescription>
         </DialogHeader>
         <DialogFooter>

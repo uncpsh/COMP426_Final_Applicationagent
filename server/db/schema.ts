@@ -24,6 +24,7 @@ import {
   index,
   integer,
   pgEnum,
+  pgPolicy,
   pgTable,
   primaryKey,
   text,
@@ -38,6 +39,7 @@ import {
   APPLICATION_STATUSES,
   DOCUMENT_TYPES,
   LETTER_STATUSES,
+  RESOURCE_CATEGORIES,
 } from "../models/enums";
 
 /* ------------------------------------------------------------------ */
@@ -77,6 +79,10 @@ export const applicationPriorityEnum = pgEnum(
 );
 export const letterStatusEnum = pgEnum("letter_status", LETTER_STATUSES);
 export const documentTypeEnum = pgEnum("document_type", DOCUMENT_TYPES);
+export const resourceCategoryEnum = pgEnum(
+  "resource_category",
+  RESOURCE_CATEGORIES,
+);
 
 /* ------------------------------------------------------------------ */
 /* Tables                                                              */
@@ -164,6 +170,45 @@ export const recommendersTable = pgTable(
     updatedAt: updatedAt(),
   },
   (t) => [index("recommenders_user_idx").on(t.userId)],
+);
+
+/** A user's saved link may belong to one application or stand on its own. */
+export const resourcesTable = pgTable.withRLS(
+  "resources",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => profilesTable.id, { onDelete: "cascade" }),
+    applicationId: uuid("application_id").references(() => applicationsTable.id, {
+      onDelete: "set null",
+    }),
+    title: text("title").notNull(),
+    url: text("url").notNull(),
+    category: resourceCategoryEnum("category").notNull(),
+    notes: text("notes"),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => {
+    const owner = sql`${t.userId} = (select auth.uid())`;
+    return [
+      check("resources_web_url", sql`${t.url} ~* '^https?://'`),
+      index("resources_user_idx").on(t.userId),
+      index("resources_application_idx").on(t.applicationId),
+      pgPolicy("resources_owner_all", {
+        for: "all",
+        to: "authenticated",
+        using: owner,
+        withCheck: sql`${owner} and (
+          ${t.applicationId} is null or exists (
+            select 1 from public.applications as a
+            where a.id = ${t.applicationId} and a.user_id = (select auth.uid())
+          )
+        )`,
+      }),
+    ];
+  },
 );
 
 /**

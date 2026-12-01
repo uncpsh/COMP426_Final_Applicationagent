@@ -6,6 +6,7 @@ import { portalApiRouter } from "@/server/api/routers/portal";
 import { profileApiRouter } from "@/server/api/routers/profile";
 import { recommendationsApiRouter } from "@/server/api/routers/recommendations";
 import { recommendersApiRouter } from "@/server/api/routers/recommenders";
+import { resourcesApiRouter } from "@/server/api/routers/resources";
 import { createCallerFactory, createTRPCRouter } from "@/server/api/trpc";
 
 /**
@@ -20,6 +21,7 @@ export const appRouter = createTRPCRouter({
   recommenders: recommendersApiRouter,
   recommendations: recommendationsApiRouter,
   documents: documentsApiRouter,
+  resources: resourcesApiRouter,
   applicationDocuments: applicationDocumentsApiRouter,
   dashboard: dashboardApiRouter,
   portal: portalApiRouter,

@@ -15,7 +15,14 @@
  */
 
 import { z } from "zod";
-import { DocType, Kind, LetterStatus, Priority, Status } from "./enums";
+import {
+  DocType,
+  Kind,
+  LetterStatus,
+  Priority,
+  ResourceCategory,
+  Status,
+} from "./enums";
 
 /* ------------------------------------------------------------------ */
 /* Building blocks                                                     */
@@ -113,6 +120,25 @@ export const ApplicationDetail = Application.extend({
       }),
     })
     .array(),
+});
+
+export const Resource = z.object({
+  id: Id,
+  title: z.string(),
+  url: z.string(),
+  category: ResourceCategory,
+  applicationId: Id.nullable(),
+  notes: z.string().nullable(),
+  createdAt: Timestamp,
+  updatedAt: Timestamp,
+});
+
+export const ResourceSummary = Resource.extend({
+  application: Application.pick({
+    id: true,
+    organization: true,
+    position: true,
+  }).nullable(),
 });
 
 /* ------------------------------------------------------------------ */

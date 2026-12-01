@@ -1,9 +1,9 @@
 /**
  * The page of one application: its details, the inline status select,
- * "Edit" and "Delete", and the Letters and Documents sections.
+ * "Edit" and "Delete", and the Letters, Documents and Resources sections.
  *
- * This is a Client Component. Everything it shows comes from one tRPC query,
- * `applications.byId`.
+ * The main details come from `applications.byId`. The resources section
+ * fetches its own list.
  */
 
 "use client";
@@ -28,6 +28,7 @@ import { KIND_LABELS, PRIORITY_LABELS, formatCents } from "@/utils/labels";
 import { api } from "@/utils/trpc/api";
 import { DocumentsSection } from "./documents-section";
 import { LettersSection } from "./letters-section";
+import { ResourcesSection } from "./resources-section";
 
 // The id in the URL is wrong or belongs to someone else. Asking again
 // cannot change that, so these errors are not retried.
@@ -188,6 +189,7 @@ export default function ApplicationPage({
         <div className="grid gap-4 lg:col-span-2">
           <LettersSection application={application} />
           <DocumentsSection application={application} />
+          <ResourcesSection applicationId={application.id} />
         </div>
       </div>
 
