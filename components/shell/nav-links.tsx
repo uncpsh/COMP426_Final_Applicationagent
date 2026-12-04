@@ -1,12 +1,13 @@
 /**
  * The main navigation of the app, in two layouts built from one list:
  * a row of links in the header on wide screens, and a tab bar fixed to the
- * bottom of the screen on phones (four items fit comfortably at 375 px).
+ * bottom of the screen on phones.
  */
 
 "use client";
 
 import {
+  Bookmark,
   ClipboardList,
   FileText,
   LayoutDashboard,
@@ -25,6 +26,7 @@ const NAV_ITEMS: NavItem[] = [
   { href: "/applications", label: "Applications", icon: ClipboardList },
   { href: "/recommenders", label: "Recommenders", icon: Users },
   { href: "/documents", label: "Documents", icon: FileText },
+  { href: "/resources", label: "Resources", icon: Bookmark },
 ];
 
 /** A section stays highlighted on its detail pages, e.g. `/applications/123`. */
@@ -67,7 +69,7 @@ export function MobileNav() {
   return (
     <nav
       aria-label="Main"
-      className="bg-background fixed inset-x-0 bottom-0 z-40 grid grid-cols-4 border-t pb-[env(safe-area-inset-bottom)] md:hidden"
+      className="bg-background fixed inset-x-0 bottom-0 z-40 flex border-t pb-[env(safe-area-inset-bottom)] md:hidden"
     >
       {NAV_ITEMS.map(({ href, label, icon: Icon }) => {
         const active = isActive(pathname, href);
@@ -77,7 +79,7 @@ export function MobileNav() {
             href={href}
             aria-current={active ? "page" : undefined}
             className={cn(
-              "flex min-w-0 flex-col items-center gap-1 px-1 py-2 text-[11px] font-medium transition-colors",
+              "flex min-w-0 flex-auto flex-col items-center gap-1 px-1 py-2 text-[11px] font-medium transition-colors",
               active ? "text-foreground" : "text-muted-foreground",
             )}
           >

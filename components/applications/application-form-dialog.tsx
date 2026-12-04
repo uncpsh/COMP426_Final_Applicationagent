@@ -235,6 +235,7 @@ function ApplicationForm({ application, onDone }: ApplicationFormProps) {
       apiUtils.applications.list.invalidate(),
       apiUtils.applications.byId.invalidate({ id: saved.id }),
       apiUtils.dashboard.summary.invalidate(),
+      apiUtils.resources.list.invalidate(),
     ]);
     toast.success(message);
     onDone();

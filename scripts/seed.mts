@@ -10,7 +10,7 @@
  * What it creates: a demo user; 8 grad school and 4 internship applications
  * covering every status; 3 recommenders whose letters cover every letter
  * status; an SOP with 4 versions, a CV with 3 and a resume with 2 (small
- * placeholder PDFs), attached to the applications.
+ * placeholder PDFs), attached to the applications; and 10 saved resources.
  *
  * Every date is counted from the moment the script runs ("in 3 days",
  * "5 days ago"), so the dashboard looks current whenever it is run.
@@ -30,6 +30,7 @@ import { randomUUID } from "node:crypto";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import dotenv from "dotenv";
 import postgres from "postgres";
+import type { ResourceCategory } from "../server/models/enums";
 
 /* ------------------------------------------------------------------ */
 /* Configuration                                                       */
@@ -537,6 +538,94 @@ const ATTACHMENTS: {
   { application: "twosigma", document: "resume", version: 1 },
 ];
 
+const RESOURCES: {
+  application?: string;
+  title: string;
+  category: ResourceCategory;
+  url: string;
+  notes: string;
+}[] = [
+  {
+    application: "utaustin",
+    title: "UT Austin · CS graduate application guide",
+    category: "requirements",
+    url: "https://www.cs.utexas.edu/graduate/apply",
+    notes:
+      "Recheck the statement of purpose guidelines and the recommendation letter instructions in MyStatus.",
+  },
+  {
+    application: "utaustin",
+    title: "UT Austin · CS tuition and funding",
+    category: "funding",
+    url: "https://www.cs.utexas.edu/graduate/cost-and-aid",
+    notes:
+      "Review the master’s funding section and note which teaching or research opportunities to ask about.",
+  },
+  {
+    application: "utaustin",
+    title: "UT Austin · AI and machine learning faculty",
+    category: "faculty",
+    url: "https://www.cs.utexas.edu/research/artificial-intelligence",
+    notes:
+      "Use the faculty and lab listings to identify research groups to mention in the statement of purpose.",
+  },
+  {
+    application: "berkeley",
+    title: "UC Berkeley · MEng information sessions",
+    category: "events",
+    url: "https://funginstitute.berkeley.edu/programs-centers/full-time-program/learn-more/information-session/",
+    notes:
+      "Look for an application workshop or replay. Note questions about EECS concentrations and capstone projects.",
+  },
+  {
+    application: "berkeley",
+    title: "UC Berkeley · MEng tuition and financial aid",
+    category: "funding",
+    url: "https://funginstitute.berkeley.edu/programs-centers/full-time-program/learn-more/tuition-financial-aid/",
+    notes:
+      "Review the scholarship and grant options and check which ones ask for additional application information.",
+  },
+  {
+    application: "gatech",
+    title: "Georgia Tech · MSCS admissions FAQ",
+    category: "requirements",
+    url: "https://www.cc.gatech.edu/ms-computer-science-admissions-faq",
+    notes:
+      "Use the supporting documents and recommendation sections when checking application materials.",
+  },
+  {
+    application: "cmu",
+    title: "Carnegie Mellon · MS in Machine Learning program and prerequisites",
+    category: "requirements",
+    url: "https://ml.cmu.edu/academics/primary-ms-machine-learning-masters",
+    notes:
+      "Review the math and programming prerequisites, then choose which coursework and projects to highlight.",
+  },
+  {
+    application: "figma",
+    title: "Figma · early career and software engineering interviews",
+    category: "other",
+    url: "https://www.figma.com/careers/early-career/",
+    notes:
+      "Save the software engineering interview overview for coding and behavioral practice.",
+  },
+  {
+    application: "stripe",
+    title: "Stripe · internships and university recruiting",
+    category: "other",
+    url: "https://stripe.com/careers/emerging-talent",
+    notes:
+      "Keep the internship overview and recruiting FAQ handy while waiting for an update.",
+  },
+  {
+    title: "ETS · how to send GRE scores",
+    category: "other",
+    url: "https://www.ets.org/gre/test-takers/general-test/scores/send-scores.html",
+    notes:
+      "General reference for programs that ask for official GRE scores. Check each school’s requirements first.",
+  },
+];
+
 /* ------------------------------------------------------------------ */
 /* Placeholder PDFs                                                    */
 /* ------------------------------------------------------------------ */
@@ -738,6 +827,23 @@ function buildPlan(userId: string) {
     };
   });
 
+  const resources: Row[] = RESOURCES.map((resource, index) => {
+    const savedAt = daysAgo(index + 1);
+    return {
+      id: randomUUID(),
+      user_id: userId,
+      application_id: resource.application
+        ? lookUp(applicationIds, resource.application, "application")
+        : null,
+      title: resource.title,
+      category: resource.category,
+      url: resource.url,
+      notes: resource.notes,
+      created_at: savedAt,
+      updated_at: savedAt,
+    };
+  });
+
   return {
     applications,
     recommenders,
@@ -745,6 +851,7 @@ function buildPlan(userId: string) {
     documents,
     versions,
     attachments,
+    resources,
     files,
   };
 }
@@ -773,6 +880,9 @@ function printPlan(plan: Plan) {
     `  documents      ${plan.documents.length}  with ${plan.versions.length} versions (PDF files)`,
   );
   console.log(`  attachments    ${plan.attachments.length}`);
+  console.log(
+    `  resources      ${plan.resources.length}  (${count(plan.resources, "category")})`,
+  );
 }
 
 /* ------------------------------------------------------------------ */
@@ -876,6 +986,7 @@ async function insertRows(sql: Sql, userId: string, plan: Plan) {
   await sql.begin(async (transaction) => {
     // Start from an empty account. The letters, versions and attachments
     // go with their parents (`on delete cascade`).
+    await transaction`delete from public.resources where user_id = ${userId}`;
     await transaction`delete from public.applications where user_id = ${userId}`;
     await transaction`delete from public.recommenders where user_id = ${userId}`;
     await transaction`delete from public.documents where user_id = ${userId}`;
@@ -887,6 +998,7 @@ async function insertRows(sql: Sql, userId: string, plan: Plan) {
     await transaction`insert into public.documents ${transaction(plan.documents)}`;
     await transaction`insert into public.document_versions ${transaction(plan.versions)}`;
     await transaction`insert into public.application_documents ${transaction(plan.attachments)}`;
+    await transaction`insert into public.resources ${transaction(plan.resources)}`;
   });
 }
 

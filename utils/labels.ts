@@ -8,6 +8,7 @@ import type {
   Kind,
   LetterStatus,
   Priority,
+  ResourceCategory,
   Status,
 } from "@/server/models/enums";
 
@@ -60,6 +61,14 @@ export const DOC_TYPE_LABELS: Record<DocType, string> = {
   resume: "Resume",
   cover_letter: "Cover letter",
   writing_sample: "Writing sample",
+  other: "Other",
+};
+
+export const RESOURCE_CATEGORY_LABELS: Record<ResourceCategory, string> = {
+  requirements: "Requirements",
+  funding: "Funding",
+  faculty: "Faculty",
+  events: "Events",
   other: "Other",
 };
 

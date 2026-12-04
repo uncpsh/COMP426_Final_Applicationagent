@@ -13,7 +13,7 @@ npm run dev            # http://localhost:3000
 
 Copy `.env.example` to `.env` and fill in the three values from the team's Supabase project first. Never commit `.env`.
 
-The team shares one Supabase project and its tables already exist, so there is nothing to run after cloning. Only when you change `server/db/schema.ts`:
+The team shares a Supabase project. Apply the Resources migration to the Supabase database you intend to use before trying the Resources page or seeding the demo account. Generate a migration only when you change `server/db/schema.ts`:
 
 ```bash
 git pull                                        # one person changes the schema at a time
@@ -23,7 +23,7 @@ npx drizzle-kit migrate                         # applies it to the database
 
 ## Demo data
 
-`npm run seed` creates one demo account and fills it with sample data: 12 applications in every status, 3 recommenders with letters in every status, and 3 documents with 9 versions attached to the applications. Every date is counted from the moment it runs, so run it again shortly before a demo.
+`npm run seed` creates one demo account and fills it with sample data: 12 applications in every status, 3 recommenders with letters in every status, 3 documents with 9 versions, and 10 saved resources. Nine resources link to existing applications and one is a general bookmark. Every date is counted from the moment it runs, so run it again shortly before a demo.
 
 1. Copy `.env.local.example` to `.env.local` and fill it in: the Supabase **secret** (service role) key, and the email and password you want for the demo account.
 2. Run it (needs Node 22.18 or newer):
@@ -33,7 +33,7 @@ npx drizzle-kit migrate                         # applies it to the database
    npm run seed
    ```
 
-Running it again resets the demo account to the sample data. It never touches an account it did not create. The secret key bypasses every access rule: it belongs only in `.env.local` on your own machine, never in the app, in Vercel or in Git.
+Running it again resets the demo account, including its saved resources, to the sample data. It never touches an account it did not create. The secret key bypasses every access rule: it belongs only in `.env.local` on your own machine, never in the app, in Vercel or in Git.
 
 ## Project Structure
 

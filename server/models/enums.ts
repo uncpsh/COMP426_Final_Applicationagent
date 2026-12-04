@@ -53,3 +53,13 @@ export const DOCUMENT_TYPES = [
 ] as const;
 export const DocType = z.enum(DOCUMENT_TYPES);
 export type DocType = z.infer<typeof DocType>;
+
+export const RESOURCE_CATEGORIES = [
+  "requirements",
+  "funding",
+  "faculty",
+  "events",
+  "other",
+] as const;
+export const ResourceCategory = z.enum(RESOURCE_CATEGORIES);
+export type ResourceCategory = z.infer<typeof ResourceCategory>;
